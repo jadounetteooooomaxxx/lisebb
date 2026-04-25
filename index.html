@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>💜 Joyeux anniversaire Lise 💜</title>
+
+<style>
+body{
+margin:0;
+font-family:'Segoe UI',sans-serif;
+background:linear-gradient(135deg,#a64bf4,#ffb3ff);
+overflow:hidden;
+color:white;
+}
+
+.screen{
+display:none;
+height:100vh;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+animation:fade 0.5s;
+}
+
+.active{display:flex;}
+
+@keyframes fade{
+from{opacity:0;transform:scale(0.95)}
+to{opacity:1;transform:scale(1)}
+}
+
+.card{
+background:rgba(255,255,255,0.1);
+padding:30px;
+border-radius:25px;
+box-shadow:0 0 30px rgba(255,255,255,0.2);
+text-align:center;
+}
+
+button{
+background:linear-gradient(45deg,#ffccff,#ff99ff);
+border:none;
+padding:15px 25px;
+border-radius:30px;
+cursor:pointer;
+margin:10px;
+font-size:16px;
+transition:0.3s;
+}
+
+button:hover{
+transform:scale(1.1);
+box-shadow:0 0 10px white;
+}
+
+input{
+padding:10px;
+border-radius:20px;
+border:none;
+margin:10px;
+}
+
+canvas{background:white;border-radius:10px}
+
+.heart{
+position:absolute;
+font-size:20px;
+animation:fall linear infinite;
+}
+
+@keyframes fall{
+0%{transform:translateY(-10vh)}
+100%{transform:translateY(100vh)}
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="menu" class="screen active">
+<div class="card">
+<h1>💜 Joyeux anniversaire Lise 💜</h1>
+<button onclick="start()">START</button>
+</div>
+</div>
+
+<div id="game1" class="screen">
+<div class="card">
+<h2>Pendu</h2>
+<p id="word"></p>
+<input id="letter">
+<button onclick="guess()">Valider</button>
+<p id="msg1"></p>
+</div>
+</div>
+
+<div id="game2" class="screen">
+<div class="card">
+<h2>Attrape 5 gâteaux 🎂</h2>
+<canvas id="snake" width="300" height="300"></canvas>
+<p id="msg2"></p>
+</div>
+</div>
+
+<div id="game3" class="screen">
+<div class="card">
+<h2>Quiz 💜</h2>
+<p id="question"></p>
+<div id="answers"></div>
+<p id="msg3"></p>
+</div>
+</div>
+
+<div id="game4" class="screen">
+<div class="card">
+<h2>💌 Message</h2>
+<p>
+Tu es incroyable 💜✨<br><br>
+Devine ce que tu commandes tout le temps ?
+</p>
+<input id="riddle">
+<button onclick="checkRiddle()">Valider</button>
+
+<div id="puzzle"></div>
+<div id="gift"></div>
+<div id="final"></div>
+
+</div>
+</div>
+
+<script>
+
+// navigation
+function show(id){
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+// hearts animation
+function hearts(){
+setInterval(()=>{
+let h=document.createElement("div");
+h.className="heart";
+h.innerText="💜";
+h.style.left=Math.random()*100+"vw";
+h.style.animationDuration=(2+Math.random()*3)+"s";
+document.body.appendChild(h);
+setTimeout(()=>h.remove(),5000);
+},200);
+}
+
+// start
+function start(){
+hearts();
+show("game1");
+}
+
+// ---------------- PENDU
+let word="JOIE D ANNIVERSAIRE LISE";
+let display=word.replace(/[A-Z]/g,"_");
+
+function update(){wordEl.innerText=display}
+let wordEl=document.getElementById("word");update();
+
+function guess(){
+let l=letter.value.toUpperCase();
+
+if(word.includes(l)){
+let newD="";
+for(let i=0;i<word.length;i++){
+newD+=(word[i]===l||display[i]!=="_")?word[i]:"_";
+}
+display=newD;update();
+
+if(display===word){
+msg1.innerText="💜 Bravo";
+setTimeout(()=>show("game2"),1000);
+}
+}else{
+msg1.innerText="💔 Dommage";
+}
+}
+
+// ---------------- SNAKE
+let ctx=snake.getContext("2d");
+let x=150,y=150;
+let foods=0;
+let food={x:50,y:50};
+
+document.addEventListener("keydown",e=>{
+if(!document.getElementById("game2").classList.contains("active"))return;
+
+if(e.key==="ArrowUp")y-=10;
+if(e.key==="ArrowDown")y+=10;
+if(e.key==="ArrowLeft")x-=10;
+if(e.key==="ArrowRight")x+=10;
+
+if(Math.abs(x-food.x)<10&&Math.abs(y-food.y)<10){
+foods++;
+msg2.innerText="💜 "+foods+"/5";
+
+food.x=Math.random()*280;
+food.y=Math.random()*280;
+
+if(foods>=5){
+setTimeout(()=>show("game3"),1000);
+}
+}
+draw();
+});
+
+function draw(){
+ctx.clearRect(0,0,300,300);
+ctx.fillStyle="purple";
+ctx.fillRect(x,y,10,10);
+ctx.fillStyle="pink";
+ctx.fillRect(food.x,food.y,10,10);
+}
+setInterval(draw,100);
+
+// ---------------- QUIZ
+let q=0;
+let data=[
+{q:"Plat ?",a:["Crêpes","Fromage","Gnocchis"],c:"Gnocchis"},
+{q:"Marque ?",a:["Victoria's Secret","Rituals","Guess"],c:"Victoria's Secret"},
+{q:"Princesse ?",a:["Vegadhjo","Adam","Lise"],c:"Lise"}
+];
+
+function loadQ(){
+question.innerText=data[q].q;
+answers.innerHTML="";
+data[q].a.forEach(a=>{
+let b=document.createElement("button");
+b.innerText=a;
+b.onclick=()=>check(a);
+answers.appendChild(b);
+});
+}
+loadQ();
+
+function check(a){
+if(a===data[q].c){
+msg3.innerText="💜 Oui";
+q++;
+if(q<data.length)setTimeout(loadQ,1000);
+else setTimeout(()=>show("game4"),1500);
+}else{
+msg3.innerText="💔 Non";
+}
+}
+
+// ---------------- RIDDLE + PUZZLE
+let order=[0,1,2,3];
+order.sort(()=>Math.random()-0.5);
+
+function checkRiddle(){
+if(riddle.value.toLowerCase().includes("pancake")){
+puzzle.innerHTML="";
+order.forEach((n,i)=>{
+let span=document.createElement("span");
+span.innerText="🥞";
+span.style.fontSize="40px";
+span.onclick=()=>place(i);
+puzzle.appendChild(span);
+});
+}
+}
+
+let correct=0;
+function place(i){
+if(i===correct){
+correct++;
+if(correct===4){
+puzzle.innerHTML="🥞🥞🥞🥞 💜";
+setTimeout(showGift,1000);
+}
+}else{
+correct=0;
+}
+}
+
+// ---------------- FINAL
+function showGift(){
+gift.innerHTML='<button onclick="openGift()" style="font-size:40px">🎁</button>';
+}
+
+function openGift(){
+confetti();
+final.innerHTML=`
+<h2>💜 JOYEUX ANNIVERSAIRE 💜</h2>
+<p>
+Je t'invite à Yummy Pancake 🥞💜<br>
+Choisis ton heure ✨
+</p>
+<button onclick="location.reload()">FIN</button>
+`;
+}
+
+function confetti(){
+for(let i=0;i<80;i++){
+let c=document.createElement("div");
+c.className="heart";
+c.innerText="💖";
+c.style.left=Math.random()*100+"vw";
+c.style.animationDuration="2s";
+document.body.appendChild(c);
+setTimeout(()=>c.remove(),3000);
+}
+}
+
+</script>
+
+</body>
+</html>
